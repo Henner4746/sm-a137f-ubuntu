@@ -86,6 +86,14 @@ First of all the wrapper copies LK's own DTB (which LK passes in x0) to
 efuse (`/chosen/atag,devinfo`), the only one Linux can read on this SoC
 (the thermal calibration, nvmem `lk-devinfo`).
 
+Samsung builds the phone with one of two panels, and the wrapper holds a
+DTB for each: `mt6768-samsung-a13ve.dtb` (BOE, Himax HX83112F) and
+`mt6768-samsung-a13ve-csot.dtb` (CSOT, Novatek NT36672C). LK reads the
+panel's ID and puts it on the command line in its own DTB
+(`lcdtype=0x4b6230` or `0x4bf240`); `wrapper/lcd.c` looks for it there and
+the wrapper copies that DTB. Without a readable `lcdtype=` it is the BOE
+one, as before. `LCD=boe` or `LCD=csot` of `make-boot.sh` does not ask.
+
 ### Debugging
 
 The console also goes to ramoops at 0x4d010000, where Samsung's kernel
@@ -109,7 +117,7 @@ CONNSYS, 0147-0151 the SPM's system sleep, 0152-0157 the accelerometer's
 events (lift to wake), 0158-0161 the rear camera's focus motor, 0162-0163
 the eMMC in HS400, 0164 the frame that woke the system, 0165-0168 the
 RTC's power-on alarm, 0169-0174 USB OTG, 0175 where the device trees'
-data come from. Every patch that carries values from Samsung's GPL
+data come from, 0178-0182 the CSOT panel and its touchscreen. Every patch that carries values from Samsung's GPL
 source or from the stock boot log names them in `Data-Source:` lines.
 
 | # | Patch |
@@ -289,6 +297,11 @@ source or from the stock boot log names them in `Data-Source:` lines.
 | 0173 | usb: typec: add the SM5714's Type-C port (CC only) |
 | 0174 | arm64: dts: mediatek: a13ve: USB OTG |
 | 0175 | arm64: dts: mediatek: mt6768, a13ve: say where the hardware data come from |
+| 0178 | dt-bindings: display: panel: the Novatek NT36672C panel of the Galaxy A13 |
+| 0179 | dt-bindings: input: touchscreen: add the Novatek NT36672C |
+| 0180 | Input: add the Novatek NT36672C touchscreen |
+| 0181 | drm/panel: add the Novatek NT36672C panel of the Galaxy A13 |
+| 0182 | arm64: dts: mediatek: the Samsung Galaxy A13 with the CSOT panel |
 
 ## Notes
 
@@ -341,6 +354,18 @@ source or from the stock boot log names them in `Data-Source:` lines.
   stands in for one, as under Android, while the panel is on. A call's screen-off must therefore blank by
   the backlight only: with the panel powered down the firmware is gone
   and no "far" comes.
+- **Touch on the CSOT panel.** `drivers/input/touchscreen/novatek_nt36672c.c`:
+  the NT36672C has no flash either; its boot loader takes the firmware's
+  partitions into the SRAM and checks code and data (CRC-32, most
+  significant bit first) before it starts them. Reports are read from
+  offset 0 of the event buffer's page: ten points of six bytes, a sum of
+  zero over 65 bytes. Not done: ear detection, gestures. Written from
+  Samsung's driver and not yet tried on a phone.
+- **Tests of the CSOT parts** (`tests/`, on a PC, no phone):
+  `test-wrapper-lcd.sh` (the choice of the panel), `test-wrapper-qemu.sh`
+  (the wrapper in QEMU), `test-csot-qemu.sh` (the panel's and the
+  touchscreen's drivers against a made-up chip and DSI host, with lockdep
+  and KASAN; the panel's commands compared with Samsung's table).
 - **Pins.** `drivers/pinctrl/mediatek/pinctrl-mt6768.c` on MediaTek's
   "paris" code; `tools/gen-pinctrl-mt6768.py` makes its pin table and
   `mt6768-pinfunc.h` from Samsung's pin data.

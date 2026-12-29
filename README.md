@@ -107,6 +107,7 @@ shown to work as a person would use it:
 | Kernel updates | the kernel as an apt package (`a13-kernel`), the way back through RECOVERY ([Updates](#updates)): tested on the PC against copies of the partitions, not yet on a phone |
 | Closed rescue | the rescue system that only restarts or erases once Ubuntu is installed ([Access and rescue mode](#access-and-rescue-mode)): tested on the PC, not yet on a phone |
 | PMIC temperature | the MT6358's temperature reading after its table was fixed |
+| The CSOT panel | Samsung builds the SM-A137F with one of two panels: BOE's on the Himax HX83112F (the phone everything here was tested on) or CSOT's on a Novatek NT36672C. Drivers for the second, its touchscreen and the choice between the two at every start are built and tested against a made-up chip in QEMU, not yet on a phone. No ear detection with it yet, so the screen stays on in calls |
 
 ## How to use the phone
 
@@ -219,7 +220,7 @@ time:
 | the modem's firmware and NVRAM | calls, SMS | the phone's modem partitions; the working copy of the NVRAM is made from `nvdata` at the first boot (`a13-modem-seed`) |
 | the SPM's firmware | power management | loaded by LK from the phone, as on Android |
 | GPS program (`mnld`) | GPS | the `vendor` partition, run in place in a minimal Android environment while an app asks for the location |
-| `tsp_himax/hx83112f_boe_a13ve.bin` | touchscreen | the kernel inside the stock `boot.img`: `install.sh` extracts it (`tools/a13-touch-fw`) and writes it into the system image on your PC |
+| `tsp_himax/hx83112f_boe_a13ve.bin`, `tsp_novatek/nt36672_a13ve_csot.bin` | touchscreen (the one of the phone's panel) | the kernel inside the stock `boot.img`: `install.sh` extracts them (`tools/a13-touch-fw`) and writes them into the system image on your PC |
 | device tree for LK | the boot loader | the stock `boot.img`: `install.sh` builds the boot image with it (`mainline/assemble-boot.sh`) and keeps it on the phone, root's only (`/var/lib/a13-kernel/stock`), for the kernel updates |
 | recovery device tree overlay | the boot loader, for RECOVERY | the stock `recovery.img`: kept on the phone the same way; `a13-kernel` puts it into the image of the last kernel that started, which it writes to RECOVERY |
 | `vbmeta.img` | verified boot off | the stock `vbmeta.img`, copied with two flags set (`boot/vbmeta-disable.py`) |
