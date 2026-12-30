@@ -70,9 +70,9 @@ to Extras.
 
 | | |
 |---|---|
-| Display | mediatek-drm (OVL, RDMA, DSI) and the BOE panel on the Himax HX83112F; backlight; rotation from the accelerometer |
+| Display | mediatek-drm (OVL, RDMA, DSI) and either panel Samsung builds in: BOE's on the Himax HX83112F or CSOT's on the Novatek NT36672C, told apart at every start; backlight; rotation from the accelerometer |
 | GPU | Mali-G52 on upstream Panfrost and Ubuntu's Mesa |
-| Touch | our zero-flash driver for the HX83112F (its firmware is loaded at every power-on); on-screen keyboard with word suggestions |
+| Touch | our zero-flash drivers for the HX83112F and the NT36672C (their firmware is loaded at every power-on); on-screen keyboard with word suggestions |
 | Calls and SMS | our modem driver (CCCI) and RIL; GNOME Calls and Chatty; the earpiece, the loudspeaker, the microphones; contacts, blocked numbers, an emergency call button on the PIN pad |
 | Wi-Fi | mt76 (MT7663) over our CONNSYS driver, 2.4 and 5 GHz, NetworkManager |
 | Bluetooth | our HCI driver over CONNSYS, BlueZ |
@@ -107,7 +107,7 @@ shown to work as a person would use it:
 | Kernel updates | the kernel as an apt package (`a13-kernel`), the way back through RECOVERY ([Updates](#updates)): tested on the PC against copies of the partitions, not yet on a phone |
 | Closed rescue | the rescue system that only restarts or erases once Ubuntu is installed ([Access and rescue mode](#access-and-rescue-mode)): tested on the PC, not yet on a phone |
 | PMIC temperature | the MT6358's temperature reading after its table was fixed |
-| The CSOT panel | Samsung builds the SM-A137F with one of two panels: BOE's on the Himax HX83112F (the phone everything here was tested on) or CSOT's on a Novatek NT36672C. Drivers for the second, its touchscreen and the choice between the two at every start are built and tested against a made-up chip in QEMU, not yet on a phone. No ear detection with it yet, so the screen stays on in calls |
+| The CSOT panel | picture, touch, dimming, screen off and on work on one phone ([mainline/tests/README.md](mainline/tests/README.md)). Not done: ear detection, so the screen stays on in calls. Not tried on such a phone: calls, sound, the cameras |
 
 ## How to use the phone
 
